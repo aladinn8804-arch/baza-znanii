@@ -1,0 +1,683 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>База знаний — полезности Лиу</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f6f7f5; --surface:#ffffff; --surface2:#eef1ee; --ink:#14181a; --muted:#5c686e; --line:#dde2dd;
+    --accent:#0e6b5e; --accent-ink:#ffffff; --accent-soft:#e0efec;
+    --warn:#9a5b00; --warn-bg:#fef3d8; --bad:#9b2c2c; --bad-bg:#fde8e8; --good:#14532d; --good-bg:#dcf2e3;
+    --chip:#eef1ee;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#111417; --surface:#1a1e21; --surface2:#22272b; --ink:#eef1ee; --muted:#9aa6ab; --line:#2c3337; --accent:#2ec4a6; --accent-ink:#0b1512; --accent-soft:#17332e; --warn:#f5c66b; --warn-bg:#2e2410; --bad:#f19a9a; --bad-bg:#331a1a; --good:#8fd6a8; --good-bg:#173322; --chip:#22272b; }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:"Onest",system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+  a{color:inherit}
+  button,[role="button"]{min-height:36px}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px 56px}
+  /* header */
+  header{padding:32px 0 8px}
+  .kicker{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:600}
+  h1{font-size:clamp(32px,6vw,52px);line-height:.95;letter-spacing:-.03em;margin:10px 0 12px;font-weight:800}
+  h1 span{color:var(--accent)}
+  .lead{font-size:17px;color:var(--muted);max-width:640px;margin:0}
+  .lead strong{color:var(--ink)}
+  .meta{margin-top:16px;display:flex;flex-wrap:wrap;gap:8px;font-size:13px;color:var(--muted)}
+  .meta span{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 10px}
+  /* controls */
+  .controls{position:sticky;top:0;z-index:20;background:color-mix(in srgb, var(--bg) 92%, transparent);backdrop-filter:blur(10px);padding:16px 0 12px;margin-top:20px;border-bottom:1px solid var(--line)}
+  .search{display:flex;gap:10px}
+  .search input{flex:1;min-height:48px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:0 16px;font:inherit;font-size:16px;outline:none}
+  .search input:focus{border-color:var(--accent)}
+  .count{font-size:13px;color:var(--muted);white-space:nowrap;align-self:center}
+  .cats{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .cat{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;min-height:38px}
+  .cat[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  /* featured */
+  .featured{margin-top:22px;background:var(--ink);color:var(--bg);border-radius:16px;padding:24px;display:grid;grid-template-columns:1.3fr .7fr;gap:24px}
+  @media(max-width:700px){.featured{grid-template-columns:1fr}}
+  .featured h2{margin:6px 0 8px;font-size:26px;line-height:1.1;letter-spacing:-.02em}
+  .featured p{color:color-mix(in srgb, var(--bg) 82%, transparent);margin:0}
+  .featured .url{font-family:"JetBrains Mono",monospace;font-size:13px;opacity:.85}
+  .featured ul{margin:0;padding-left:18px;color:color-mix(in srgb, var(--bg) 88%, transparent);font-size:14px}
+  .featured li{margin:6px 0}
+  .btn{display:inline-flex;align-items:center;gap:8px;background:var(--accent);color:var(--accent-ink);text-decoration:none;font-weight:700;padding:11px 16px;border-radius:10px;margin-top:16px;min-height:44px}
+  .btn.light{background:var(--bg);color:var(--ink)}
+  .btn.ghost{background:transparent;color:var(--accent);border:1.5px solid var(--accent);padding:9px 14px}
+  /* grid */
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+  @media(max-width:760px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:10px}
+  .card[hidden]{display:none}
+  .card-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+  .catlabel{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--accent)}
+  .verdict{font-size:12px;font-weight:700;padding:4px 8px;border-radius:999px;white-space:nowrap}
+  .v-good{background:var(--good-bg);color:var(--good)} .v-warn{background:var(--warn-bg);color:var(--warn)} .v-bad{background:var(--bad-bg);color:var(--bad)} .v-info{background:var(--accent-soft);color:var(--accent)}
+  .card h3{margin:0;font-size:19px;line-height:1.2;letter-spacing:-.01em}
+  .card h3 a{text-decoration:none} .card h3 a:hover{text-decoration:underline}
+  .domain{font-family:"JetBrains Mono",monospace;font-size:12.5px;color:var(--muted);word-break:break-all}
+  .desc{margin:0;color:var(--ink);font-size:15px}
+  .use{background:var(--surface2);border-radius:10px;padding:12px 14px;font-size:14px}
+  .use b{display:block;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  .use p{margin:0}
+  .caveat{font-size:13.5px;color:var(--muted);margin:0}
+  .caveat::before{content:"⚠ ";}
+  .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:4px}
+  .tag{font-size:12px;background:var(--chip);border-radius:999px;padding:4px 8px;color:var(--muted)}
+  .price{font-weight:700;font-size:13px}
+  .card-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--line);padding-top:12px;margin-top:2px}
+  .open{font-weight:700;color:var(--accent);text-decoration:none;font-size:14px;padding:8px 4px;min-height:36px;display:inline-flex;align-items:center}
+  .open:hover{text-decoration:underline}
+  /* share — app-style button on every card */
+  .card,.featured{scroll-margin-top:118px}
+  .share-btn{display:inline-flex;align-items:center;gap:7px;margin-left:auto;background:var(--accent-soft);color:var(--accent);border:none;border-radius:999px;padding:9px 15px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;min-height:40px;-webkit-tap-highlight-color:transparent;transition:transform .12s ease,background .12s ease}
+  .share-btn:active{transform:scale(.96)}
+  .share-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .share-btn svg{flex:none}
+  .share-btn--dark{margin:16px 0 0 8px;background:color-mix(in srgb, var(--bg) 16%, transparent);color:var(--bg)}
+  .share-btn--dark:focus-visible{outline-color:var(--bg)}
+  .card.highlight,.featured.highlight{border-color:var(--accent);animation:cardPulse 2.6s ease-out}
+  @keyframes cardPulse{0%{box-shadow:0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent)}35%{box-shadow:0 0 0 6px color-mix(in srgb, var(--accent) 35%, transparent)}100%{box-shadow:0 0 0 0 transparent}}
+  @media (prefers-reduced-motion: reduce){.card.highlight,.featured.highlight{animation:none;box-shadow:0 0 0 3px var(--accent)}}
+  /* toast */
+  .toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translate(-50%,16px);background:var(--ink);color:var(--bg);font-size:14.5px;font-weight:600;padding:12px 20px;border-radius:999px;box-shadow:0 10px 28px rgba(0,0,0,.28);opacity:0;pointer-events:none;transition:opacity .25s ease,transform .25s ease;z-index:60;max-width:calc(100vw - 32px);text-align:center}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  /* sections */
+  .section{margin-top:36px}
+  .section h2{font-size:22px;letter-spacing:-.02em;margin:0 0 6px}
+  .section p.sub{color:var(--muted);margin:0 0 14px;max-width:640px}
+  .rules{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  @media(max-width:760px){.rules{grid-template-columns:1fr}}
+  .rule{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .rule strong{display:block;margin-bottom:6px}
+  .rule p{margin:0;color:var(--muted);font-size:14px}
+  .empty{padding:32px;text-align:center;color:var(--muted);border:1.5px dashed var(--line);border-radius:14px;margin-top:14px}
+  footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);color:var(--muted);font-size:13.5px}
+  footer p{margin:6px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="kicker">Личная подборка · сайты, а не посты</div>
+    <h1>База знаний<br><span>полезностей</span></h1>
+    <p class="lead">Сюда попадают <strong>сами сайты и сервисы</strong> из ссылок, которые ты кидаешь, — с объяснением, чем они полезны именно тебе, сколько стоят и где подвох. Посты из X здесь не лежат — из X беру только полноценные гайды.</p>
+    <div class="meta"><span>Обновлено: 5 декабря 2026</span><span>41 запись</span><span>Источник: разбор ссылок из чата 3–5 декабря</span></div>
+  </header>
+
+  <div class="controls">
+    <div class="search">
+      <input id="q" type="search" placeholder="Поиск: VPS, прокси, Tailscale, бесплатно…" aria-label="Поиск по базе знаний">
+      <span class="count" id="count">41 / 41</span>
+    </div>
+    <div class="cats" role="group" aria-label="Категории">
+      <button class="cat" data-cat="all" aria-pressed="true">Все</button>
+      <button class="cat" data-cat="vps" aria-pressed="false">VPS и облака</button>
+      <button class="cat" data-cat="proxy" aria-pressed="false">Прокси и VPN</button>
+      <button class="cat" data-cat="agents" aria-pressed="false">Агенты 24/7</button>
+      <button class="cat" data-cat="tools" aria-pressed="false">Модели и инструменты</button>
+      <button class="cat" data-cat="guides" aria-pressed="false">Гайды и книги</button>
+    </div>
+  </div>
+
+  <!-- FEATURED: PONYTAIL -->
+  <article class="featured" id="ponytail" data-cat="tools agents" data-search="ponytail dietrichgebert github скилл skill ленивый сеньор senior меньше кода reuse переиспользование стандартная библиотека избранное featured 198k звёзд звёзд">
+    <div>
+      <div class="kicker" style="color:#f5c66b">★ Избранное</div>
+      <h2>Ponytail — агент как ленивый сеньор</h2>
+      <p class="url">github.com/DietrichGebert/ponytail · ★ 198K на GitHub</p>
+      <p style="margin-top:10px">Скилл для AI-агента с девизом <i>«Agent acts like a lazy senior: reuse, ship less code»</i> — «агент ведёт себя как ленивый опытный разработчик: переиспользуй, выпускай меньше кода». Простыми словами: скилл заставляет агента думать как ленивый сеньор — сначала проверить, нужен ли код вообще, переиспользовать то, что уже есть, брать стандартную библиотеку и встроенные возможности, и только потом писать минимум кода.</p>
+      <a class="btn light" href="https://github.com/DietrichGebert/ponytail" target="_blank" rel="noopener">Открыть на GitHub →</a><button type="button" class="share-btn share-btn--dark" data-share aria-label="Поделиться этой записью"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Поделиться</button>
+    </div>
+    <div>
+      <ul>
+        <li><b>Шаг 1:</b> нужен ли этот код вообще? Если задачу можно не решать кодом — не решай.</li>
+        <li><b>Шаг 2:</b> переиспользуй то, что уже есть в проекте, вместо того чтобы писать заново.</li>
+        <li><b>Шаг 3:</b> бери стандартную библиотеку и встроенные возможности языка и платформы.</li>
+        <li><b>Шаг 4:</b> только если ничего из этого не подошло — пиши минимум кода, который решает задачу.</li>
+        <li><b>Итог:</b> меньше кода — меньше багов, меньше поддержки, быстрее результат.</li>
+      </ul>
+    </div>
+  </article>
+
+  <!-- FEATURED -->
+  <article class="featured" id="huarun" data-cat="proxy vps" data-search="huarun win агрегатор vps аэропорты клиенты прокси vpn clash shadowrocket главный сайт">
+    <div>
+      <div class="kicker" style="color:#7dd3c8">Главная закладка</div>
+      <h2>huarun.win — один сайт вместо десятка</h2>
+      <p class="url">huarun.win</p>
+      <p style="margin-top:10px">Агрегатор, где разложено всё сразу: 711 тарифов VPS, 391 «аэропорт» (прокси-сервис), 269 клиентов. Если нужен новый VPS, запасной прокси или клиент под новую платформу — сначала сюда, а не гуглить с нуля.</p>
+      <a class="btn light" href="https://huarun.win" target="_blank" rel="noopener">Открыть huarun.win →</a><button type="button" class="share-btn share-btn--dark" data-share aria-label="Поделиться этой записью"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Поделиться</button>
+    </div>
+    <div>
+      <ul>
+        <li><b>Цены — снапшоты прайсов,</b> а не живой чек: перед покупкой перепроверяй на сайте продавца.</li>
+        <li><b>Бесплатных нод-списков там нет</b> — «бесплатное» это в основном open-source клиенты.</li>
+        <li><b>Твой Happ:</b> актуальная версия десктопа — 4.8.14 от 2 декабря (Xray v26.11.9). Если старше — обнови.</li>
+        <li><b>Вердикт:</b> держать в закладках постоянно. Это каталог, а не рекомендация покупать всё подряд.</li>
+      </ul>
+    </div>
+  </article>
+
+  <div class="grid" id="grid">
+
+    <article class="card" id="cheap-vps-year" data-cat="vps" data-search="dedione racknerd dmit raksmart дешевый vps год 19.99 жилой ip лиса 9929">
+      <div class="card-top"><span class="catlabel">VPS и облака</span><span class="verdict v-good">Брать как свой узел</span></div>
+      <h3>Дешёвые VPS на год — из разбора huarun.win</h3>
+      <p class="desc">Конкретные тарифы, которые уже отобрали: DediOne Лос-Анджелес (CMIN2) — <b>$19.99/год</b>, 1 ядро / 1 ГБ / 10 ГБ SSD; DediOne Канзас-Сити — $25.99/год, 2 ядра / 2 ГБ / 50 ГБ NVMe; RackNerd — $26.99/год, 7 локаций; DMIT (Гонконг / ЛА / Токио) — $36.90/год; RAKsmart Кремниевая долина — $49.90/год, 2 ядра / 4 ГБ.</p>
+      <div class="use"><b>Чем полезно тебе</b><p>Свой VPS за $20 в год — это дом для супервизора и свой прокси-узел с чистым IP, который не делит с тобой никто. Отдельно: 丽萨, Лос-Анджелес, ¥399/год — железо слабое, зато <b>жилой IP</b> (двойной ISP, линия 9929) — такие YouTube бот-чекает реже дата-центровых.</p></div>
+      <p class="caveat">Свежий дата-центровый IP тоже могут зафлагать. Если не поможет — следующий шаг именно жилой IP, а не очередной VPN.</p>
+      <div class="tags"><span class="tag">DediOne</span><span class="tag">DMIT</span><span class="tag">RackNerd</span><span class="tag">жилой IP</span></div>
+      <div class="card-foot"><span class="price">от $19.99 / год</span><a class="open" href="https://huarun.win" target="_blank" rel="noopener">Смотреть в каталоге →</a><button type="button" class="share-btn" data-share aria-label="Поделиться этой записью"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Поделиться</button></div>
+    </article>
+
+    <article class="card" id="aws-amplify" data-cat="vps" data-search="aws amplify basic бесплатный тариф навсегда 0 долларов хостинг сайт бэкенд база данных логин регистрация файловое хранилище деплой github домен https сертификат масштабирование квота пауза vcpu сср статика">
+      <div class="card-top"><span class="catlabel">VPS и облака</span><span class="verdict v-good">Бесплатно навсегда</span></div>
+      <h3>AWS Amplify Basic — сайт с бэкендом за $0</h3>
+      <p class="domain">aws.amazon.com/amplify</p>
+      <p class="desc">Новый <b>постоянный</b> бесплатный тариф AWS Amplify — <b>$0/мес, не триал</b>. В комплекте: хостинг сайта + готовый бэкенд — база данных, регистрация и логин, файловое хранилище. Деплой сам идёт из GitHub, домен и HTTPS-сертификат Amplify берёт на себя, при росте трафика масштабируется сам.</p>
+      <div class="use"><b>Главное для тебя</b><p>Когда бесплатная квота кончается, сервис <b>просто ставится на паузу до следующего месяца — ничего не списывается тайком</b>. Нужен только AWS-аккаунт; у нового аккаунта своя бесплатная квота, и она складывается с этим тарифом. Это способ держать личный сайт или маленькое веб-приложение с базой и логином <b>без обслуживания и без риска неожиданных счетов</b>.</p></div>
+      <p class="caveat">Бесплатный тариф даёт всего <b>5 vCPU-часов хостинга в месяц</b> — SSR-сайт с трафиком съедает их быстро, надёжнее всего статика. SSH нет, свои программы и ноды туда не поставить — <b>сервер это не заменит</b>, супервизору и заводу нужен настоящий VPS.</p>
+      <div class="tags"><span class="tag">$0/мес · не триал</span><span class="tag">деплой из GitHub</span><span class="tag">база + логин + файлы</span><span class="tag">пауза вместо счёта</span></div>
+      <div class="card-foot"><span class="price">$0 / мес</span><a class="open" href="https://aws.amazon.com/amplify/" target="_blank" rel="noopener">Открыть Amplify →</a><button type="button" class="share-btn" data-share aria-label="Поделиться этой записью"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Поделиться</button></div>
+    </article>
+
+    <article class="card" id="instabox" data-cat="agents vps" data-search="instabox sh агент linux машина firecracker debian cli api снапшоты">
+      <div class="card-top"><span class="catlabel">Агенты 24/7</span><span class="verdict v-info">Присмотреться</span></div>
+      <h3>InstaBox — каждому агенту своя Linux-машина</h3>
+      <p class="domain">instabox.sh</p>
+      <p class="desc">Одна команда — и у агента свой компьютер в облаке: Firecracker-микромашина, Debian 13, по умолчанию 4 ядра и 8 ГБ, 20 ГБ постоянного диска, API и CLI, снапшоты, пауза / возобновление, рабочий стол и SSH.</p>
+      <div class="use"><b>Чем полезно тебе</b><p>Заточено именно под агентов: CLI ставит скиллы в Claude Code / Codex и рулит ими внутри машины. Есть шаблоны agent-browser (Docker, Python, Chromium), Android 14 в контейнере, Omarchy-десктоп и CI на Ubuntu. Альтернатива своему VPS, когда не хочется админить железо.</p></div>
+      <div class="tags"><span class="tag">Firecracker</span><span class="tag">Debian 13</span><span class="tag">снапшоты</span><span class="tag">SSH</span></div>
+      <div class="card-foot"><span class="price">Облако для агентов</span><a class="open" href="https://instabox.sh/" target="_blank" rel="noopener">Открыть сайт →</a><button type="button" class="share-btn" data-share aria-label="Поделиться этой записью"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Поделиться</button></div>
+    </article>
+
+    <article class="card" id="prized" data-cat="agents vps" data-search="prized prized.dev облачный компьютер ai агенты vps claude code codex tmux авто пауза снапшоты франкфурт ключи снаружи orca superset paseo happy cursor vs code remote ssh">
+      <div class="card-top"><span class="catlabel">Агенты 24/7</span><span class="verdict v-info">План Б</span></div>
+      <h3>Prized — облачный компьютер для AI-агентов</h3>
+      <p class="domain">prized.dev</p>
+      <p class="desc">«Облачный компьютер для AI-агентов» — VPS, заточенный под <b>Claude Code и Codex</b>. Ставится одной командой: <span style="font-family:'JetBrains Mono',monospace;font-size:13px;word-break:break-all">curl -fsSL https://prized.dev/install.sh | sh</span>. На первом запуске уже есть Docker, Compose, Claude Code, Codex (обновляются сами), git, Python, tmux и mosh. Поддержка <b>Y Combinator</b>.</p>
+      <div class="use"><b>Чем полезно тебе</b><p>Файлы <b>синхронизируются туда-обратно</b> между ноутбуком и коробкой, порты <b>3000–9999 сохраняют номера</b> и открываются как localhost на ноутбуке, отдельный порт можно расшарить публичной ссылкой. Сетап переносится одной командой — шелл, алиасы, Node, Docker с postgres/redis. Агенты работают в <b>tmux-сессиях и продолжают, когда ноутбук закрыт</b>. Коробка <b>сама ставится на паузу</b>, когда никто не пользуется; снапшоты по расписанию — раз в 24 ч, хранить 7. <b>5 регионов по одной цене:</b> Орегон, Калифорния, Огайо, Вирджиния, Франкфурт — ближайший к нам. Есть веб-панель: список коробок, терминал в браузере (хоть с телефона), рабочий стол, метрики за 30 дней, файловый менеджер. Подключается к Cursor / VS Code по Remote-SSH, к Claude desktop, ChatGPT (Codex), opencode, а из менеджеров агентов — <b>Orca, Superset, Paseo, Happy</b> (управление сессиями с телефона). Главное по безопасности: <b>ключи API не лежат на коробке</b> — агент видит заглушку, а настоящий ключ подставляется только в HTTPS-запросы к разрешённым хостам.</p></div>
+      <p style="margin:0;font-size:14px"><b>Цена Micro (2 vCPU / 4 ГБ):</b> $12 в месяц при 8 часах в день — $8.33 бодрствует + $3.89 спит. На старте <b>$30 кредита бесплатно, карта не нужна</b>.</p>
+      <p class="caveat">Цена $12 — это за <b>8 часов в день</b>, круглосуточная работа будет дороже — около <b>$25/мес за Micro</b>. И это коробка именно под Claude Code / Codex: Hermes и n8n там запустятся (это обычный Linux с Docker), но не из коробки. Свой VPS пока работает и уже оплачен — Prized держать как план Б и как вариант для экспериментов на бесплатном кредите.</p>
+      <div class="tags"><span class="tag">Micro 2 vCPU / 4 ГБ</span><span class="tag">$30 бесплатно · без карты</span><span class="tag">авто-пауза</span><span class="tag">ключи вне коробки</span><span class="tag">Франкфурт</span></div>
+      <div class="card-foot"><span class="price">$12 / мес*</span><a class="open" href="https://prized.dev" target="_blank" rel="noopener">Открыть prized.dev →</a><button type="button" class="share-btn" data-share aria-label="Поделиться этой записью"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Поделиться</button></div>
+    </article>
+
+    <article class="card" id="switched-cloud" data-cat="vps" data-search="switched cloud бесплатный vps токены zelaria 4 ядра 12 гб">
+      <div class="card-top"><span class="catlabel">VPS и облака</span><span class="verdict v-warn">Только поиграть</span></div>
+      <h3>switched.cloud — бесплатный VPS за токены</h3>
+      <p class="domain">switched.cloud</p>
+      <p class="desc">4 ядра, 12 ГБ памяти, 50 ГБ диска, root по SSH, Docker работает. 3 дня бесплатно, дальше машина живёт на токенах: 1 Cloud Token = ещё 1 день, добывается ежедневной активностью. Сервис от Zelaria, машина готова за минуту.</p>
+      <div class="use"><b>Чем полезно тебе</b><p>Бесплатная песочница под тесты и одноразовые задачи — поднять, проверить идею, снести. Для этого характеристики даже жирные.</p></div>
+      <p class="caveat">Бэкапа нет, VPS встаёт, когда кончается Runtime. Домом для супервизора быть не может — ему нужен always-on без ежедневной рутины.</p>
+      <div class="tags"><span class="tag">бесплатно*</span><span class="tag">Docker</span><span class="tag">токены</span></div>
+      <div class="card-foot"><span class="price">3 дня бесплатно</span><span class="open" style="color:var(--muted)">switched.cloud</span><button type="button" class="share-btn" data-share aria-label="Поделиться этой записью"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Поделиться</button></div>
+    </article>
+
+    <article class="card" id="nodaroo" data-cat="vps" data-search="nodaroo бесплатный vps discord ryzen 9950x лос-анджелес ipv6">
+      <div class="card-top"><span class="catlabel">VPS и облака</span><span class="verdict v-warn">Только поиграть</span></div>
+      <h3>Nodaroo — бесплатный VPS через Discord</h3>
+      <p class="desc">Хост на AMD Ryzen 9 9950X, Лос-Анджелес: бесплатно 2 ядра, 4 ГБ, 50 ГБ NVMe, до 10 Гбит/с, бесплатный выделенный IPv6. IPv4 — за баллы. Вход через Discord, карта не нужна. Позиционируется под Docker, TG-ботов, личные сайты и AI-автоматизацию.</p>
+      <div class="use"><b>Чем полезно тебе</b><p>Ещё одна бесплатная площадка под эксперименты, если switched.cloud занят или лёг.</p></div>
+      <p class="caveat">Из ответов под постом: сервис сразу перегрузили и временно останавливали, в конце ноября уже закрывали из-за майнинга, у части людей бесплатный тир пропал — вместо него $5 за 5000 кредитов. Автор сам не гарантирует, что бесплатно навсегда.</p>
+      <div class="tags"><span class="tag">Discord-вход</span><span class="tag">IPv6 бесплатно</span><span class="tag">LA</span></div>
+      <div class="card-foot"><span class="price">Бесплатно / баллы</span><span class="open" style="color:var(--muted)">Вход через Discord</span><button type="button" class="share-btn" data-share aria-label="Поделиться этой записью"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Поделиться</button></div>
+    </article>
+
+    <article class="card" id="vpsloot" data-cat="vps" data-search="vpsloot surge 24 бесплатных сервера gpu хостинг песочницы box sandscale">
+      <div class="card-top"><span class="catlabel">VPS и облака</span><span class="verdict v-info">Закладка</span></div>
+      <h3>VPSLoot — 24 бесплатных предложения на одной странице</h3>
+      <p class="domain">vpsloot.surge.sh</p>
+      <p class="desc">Сводная страница: VPS, GPU, хостинг и песочницы. Примеры: Box by Similar (4 ядра / 8 ГБ, 5000 кредитов разово на 90 дней или 1000 в день), Sandscale (до 2 ядер, 100 vCPU-часов в месяц, максимум 4 часа за сессию), Altare Cloud, Dewlance, GoogleHost, waysdata (0.25 CPU / 256 МБ — бесплатно навсегда).</p>
+      <div class="use"><b>Чем полезно тебе</b><p>Охота за халявой под эксперименты в одном месте — не надо собирать акции по чатам. Открыла, проверила срок, взяла под тест.</p></div>
+      <p class="caveat">Сам пост предупреждает: проверяй срок каждого предложения, прежде чем строить на нём. Ничего из этого не вечно.</p>
+      <div class="tags"><span class="tag">24 предложения</span><span class="tag">GPU</span><span class="tag">песочницы</span></div>
+      <div class="card-foot"><span class="price">Бесплатные тиры</span><a class="open" href="https://vpsloot.surge.sh" target="_blank" rel="noopener">Открыть список →</a><button type="button" class="share-btn" data-share aria-label="Поделиться этой записью"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Поделиться</button></div>
+    </article>
+
+    <article class="card" id="openvibes-free-vps" data-cat="vps guides" data-search="openvibes free vps бесплатный сервер каталог 133 oracle always free google e2-micro триальные кредиты aws azure render railway fly io koyeb supabase neon turso coolify dokploy caprover tailscale cloudflare tunnel uptime kuma fail2ban роадмап">
+      <div class="card-top"><span class="catlabel">VPS и облака</span><span class="verdict v-good">Каталог + роадмап</span></div>
+      <h3>OpenVibes Free VPS — 133 бесплатных предложения и план из 8 шагов</h3>
+      <p class="domain">openvibes.si/freevps</p>
+      <p class="desc">Проверенный каталог из <b>133 бесплатных предложений</b>: VPS, облачные кредиты, GPU-ноутбуки, хостинги приложений, базы данных и self-host инструменты. Лимиты взяты с официальных страниц, <b>без партнёрок</b>. Но главное здесь не список, а роадмап по фазам — в каком порядке всё это собирать.</p>
+      <div class="use"><b>Роадмап из 8 шагов</b><p><b>1. Бесплатный сервер:</b> Oracle Always Free — до двух AMD micro-VM плюс Arm Ampere 2 OCPU / 12 ГБ; или Google e2-micro — 1 VM в месяц, только us-west1 / us-central1 / us-east1, 30 ГБ диска, 1 ГБ исходящего трафика. <b>2. Триальные кредиты</b> — бонус, а не план: Google $300, AWS $100 + до $100, Azure $200 на 30 дней, Oracle $300 на 30 дней, все истекают. <b>3. Деплой приложения или бота:</b> Render, Railway, Fly.io, Koyeb. <b>4. База данных:</b> Supabase, Neon, Turso, MongoDB Atlas, Upstash, Cloudflare D1 / R2. <b>5. Edge / serverless.</b> <b>6. Своя панель</b> на бесплатной VM через Docker: Coolify, Dokploy, CapRover. <b>7. Доступ и безопасность:</b> Tailscale или Cloudflare Tunnel, Caddy / Traefik, бесплатный DNS. <b>8. Мониторинг и защита:</b> Uptime Kuma, fail2ban, файрвол.</p></div>
+      <p class="caveat">Oracle <b>забирает простаивающие инстансы</b>, если CPU / сеть / память ниже 20% за 7 дней, и принимает только обычные кредитные / дебетовые карты — не предоплаченные и не виртуальные. Google-аккаунт из России создать нельзя. А хостинги из шага 3 в большинстве <b>спят без активности</b> — жди холодный старт при первом запросе.</p>
+      <div class="tags"><span class="tag">133 предложения</span><span class="tag">Oracle Always Free</span><span class="tag">без партнёрок</span><span class="tag">8 шагов</span></div>
+      <div class="card-foot"><span class="price">Бесплатно</span><a class="open" href="https://openvibes.si/freevps" target="_blank" rel="noopener">Открыть каталог →</a><button type="button" class="share-btn" data-share aria-label="Поделиться этой записью"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Поделиться</button></div>
+    </article>
+
+    <article class="card" id="komari" data-cat="tools vps" data-search="komari мониторинг сервера open source cpu память трафик задержка реальное время nezha панель тема glassmorphism три китайских оператора oracle vps статус">
+      <div class="card-top"><span class="catlabel">Модели и инструменты</span><span class="verdict v-good">Лёгкий мониторинг</span></div>
+      <h3>Komari — мониторинг сервера одним взглядом</h3>
+      <p class="domain">github.com/komari-monitor/komari</p>
+      <p class="desc">Простой <b>open-source</b> инструмент мониторинга сервера: статус машины <b>в реальном времени</b> — конфигурация, CPU, память, трафик и задержка — всё одним взглядом, без тяжёлой панели.</p>
+      <div class="use"><b>Чем полезно тебе</b><p>Для тех, кто поймал <b>бесплатный Oracle VPS</b> по роадмапу выше, и хочет просто видеть, жив ли он. Есть тема с красивым оформлением и задержками <b>по трём китайским операторам</b>: <a href="https://github.com/vlongx/komari-theme-Glassmorphism-three-network" target="_blank" rel="noopener"><b>komari-theme-Glassmorphism-three-network</b></a> от vlongx — ставится отдельно с GitHub.</p></div>
+      <p class="caveat">Автор поста, откуда пришла ссылка, <b>перестал пользоваться панелью Nezha после инцидента с ней</b> и перешёл на Komari — это и есть контекст рекомендации: не «ещё один монитор», а замена Nezha.</p>
+      <div class="tags"><span class="tag">open source</span><span class="tag">CPU · память · трафик</span><span class="tag">вместо Nezha</span><span class="tag">тема Glassmorphism</span></div>
+      <div class="card-foot"><span class="price">Бесплатно, open source</span><a class="open" href="https://github.com/komari-monitor/komari" target="_blank" rel="noopener">Репозиторий на GitHub →</a><button type="button" class="share-btn" data-share aria-label="Поделиться этой записью"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Поделиться</button></div>
+    </article>
+
+    <article class="card" id="vps-appsail" data-cat="vps guides" data-search="vps appsail dev подбор vps asa 115 тарифов hostinger racknerd dmit">
+      <div class="card-top"><span class="catlabel">VPS и облака</span><span class="verdict v-info">Закладка</span></div>
+      <h3>vps.appsail.dev — подборщик VPS от Asa</h3>
+      <p class="domain">vps.appsail.dev</p>
+      <p class="desc">Страница подбора на 115 тарифов, собранная автором гайдов про Claude. Примеры внутри: Hostinger $8.79/мес по акции, RackNerd 8 ГБ ~$10/мес, DMIT от $239/мес за премиум-линии.</p>
+      <div class="use"><b>Чем полезно тебе</b><p>Быстрый второй каталог в дополнение к huarun.win, когда нужен VPS под конкретную задачу, а не просто самый дешёвый.</p></div>
+      <p class="caveat">Заточен под китайские сети (CN2 GIA и подобные линии) — тебе релевантны не все фильтры, смотри в первую очередь на локацию, IP и цену.</p>
+      <div class="tags"><span class="tag">115 тарифов</span><span class="tag">Asa / app_sail</span></div>
+      <div class="card-foot"><span class="price">Каталог</span><a class="open" href="https://vps.appsail.dev" target="_blank" rel="noopener">Открыть подборщик →</a><button type="button" class="share-btn" data-share aria-label="Поделиться этой записью"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Поделиться</button></div>
+    </article>
+
+    <article class="card" id="cheap-airports" data-cat="proxy" data-search="аэропорты прокси дешевые юань запасной赔钱良心吹雪飞喵">
+      <div class="card-top"><span class="catlabel">Прокси и VPN</span><span class="verdict v-warn">Только на запас</span></div>
+      <h3>Дешёвые «аэропорты» — запасной выход за ¥2</h3>
+      <p class="desc">Самый дешёвый сегмент из каталога huarun.win (391 сервис): 赔钱机场 ¥1.5/мес за 100 ГБ, 良心云 ¥2/мес, 吹雪云 ~¥2/мес, 一分机场 ¥2/мес. Дороже: Mitce ~¥4, 三分机场 ¥14.9, XSUS ¥52/квартал. Вердикты обзоров: самый дешёвый — 吹雪云, лучшее соотношение цена/стабильность — 飞喵云, самый быстрый — 特朗普.</p>
+      <div class="use"><b>Чем полезно тебе</b><p>Как запасной канал, когда основной лёг. Оплата обычно Alipay / WeChat — у тебя Alipay работает без китайской карты, это плюс.</p></div>
+      <p class="caveat">Два железных правила: <b>только помесячно, никогда год</b> и всегда держать запасной. Днём дешёвый сегмент тянет видео, вечером — нет; чистота IP никакая — для соцсетей, Google и AI не годится, для залогиненного YouTube и завода — тем более.</p>
+      <div class="tags"><span class="tag">от ¥1.5/мес</span><span class="tag">Alipay</span><span class="tag">запасной канал</span></div>
+      <div class="card-foot"><span class="price">¥1.5–2 / мес</span><a class="open" href="https://huarun.win" target="_blank" rel="noopener">Список в каталоге →</a><button type="button" class="share-btn" data-share aria-label="Поделиться этой записью"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Поделиться</button></div>
+    </article>
+
+    <article class="card" id="clients" data-cat="proxy" data-search="клиенты clash verge rev v2rayn ficlash sing-box hiddify shadowrocket happ обновление">
+      <div class="card-top"><span class="catlabel">Прокси и VPN</span><span class="verdict v-good">Стандарт</span></div>
+      <h3>Клиенты: чем подключаться</h3>
+      <p class="desc">По звёздам GitHub из каталога: Clash Verge Rev — 162 тыс., v2rayN — 122 тыс., FIClash — 67 тыс. (самый быстрорастущий), дальше v2rayNG, sing-box, Hiddify. На iOS платные: Shadowrocket ($2.99), Stash, Quantumult X, Loon.</p>
+      <div class="use"><b>Чем полезно тебе</b><p>На Windows твой стандарт — v2rayN, Clash Verge Rev или FIClash, изобретать нечего. И проверь Happ: актуальный десктоп — <b>4.8.14 от 2 декабря</b>, iOS / macOS — 6.5.0, Xray обновлён до v26.11.9.</p></div>
+      <p class="caveat">Бесплатные ноды из Telegram не бери для аккаунтов: они перепроданы в разы и могут писать логи трафика. Только одноразовый тест без логинов.</p>
+      <div class="tags"><span class="tag">Windows</span><span class="tag">iOS</span><span class="tag">open source</span></div>
+      <div class="card-foot"><span class="price">Бесплатно / $2.99 iOS</span><a class="open" href="https://huarun.win" target="_blank" rel="noopener">Все 269 клиентов →</a><button type="button" class="share-btn" data-share aria-label="Поделиться этой записью"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Поделиться</button></div>
+    </article>
+
+    <article class="card" id="sing-box-yg" data-cat="proxy vps" data-search="sing-box-yg скрипт свой узел vless reality hysteria tuic anytls один клик">
+      <div class="card-top"><span class="catlabel">Прокси и VPN</span><span class="verdict v-good">Ключевой приём</span></div>
+      <h3>Свой узел одним скриптом: sing-box-yg</h3>
+      <p class="desc">Скрипт, который в один клик поднимает на твоём VPS собственный прокси-узел: VLESS Reality, Hysteria 2, TUIC v5, AnyTLS. Не надо разбираться в конфигах вручную.</p>
+      <div class="use"><b>Чем полезно тебе</b><p>Это прямой ответ на твою боль: VPN и платный прокси YouTube уже бот-чекал, а чужие расшаренные IP флагуются постоянно. Свой узел на дешёвом VPS за $19.99/год использует только один человек — ты.</p></div>
+      <div class="tags"><span class="tag">VLESS Reality</span><span class="tag">Hysteria 2</span><span class="tag">свой IP</span></div>
+      <div class="card-foot"><span class="price">Нужен только VPS</span><a class="open" href="https://huarun.win" target="_blank" rel="noopener">Искать через каталог →</a><button type="button" class="share-btn" data-share aria-label="Поделиться этой записью"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Поделиться</button></div>
+    </article>
+
+    <article class="card" id="guide-asa-orca-tailscale" data-cat="guides agents" data-search="гайд asa orca tailscale grok bot claude code хост 24/7 watchdog фаервол диспетчер">
+      <div class="card-top"><span class="catlabel">Гайд с X</span><span class="verdict v-good">Брать приёмы</span></div>
+      <h3>Гайд Asa: Orca + Tailscale — облачный хост 24/7</h3>
+      <p class="desc">Статья Asa (@app_sail, 9 октября, ~722 тыс. просмотров): Grok Bot даёт бесплатный американский облачный компьютер (8 ядер / 16 ГБ), на него ставится Orca как удалённый сервер, а ноутбук и телефон управляют им через Tailscale — 24/7, даже с закрытым ноутбуком. Работает по схеме «кинь Grok Bot'у всю статью и скажи: выполняй шаг за шагом, после каждого шага докладывай».</p>
+      <div class="use"><b>Что брать нам</b><p>Tailscale + watchdog, который проверяет не «жив ли процесс», а «онлайн ли я для control plane»; фаервол на порт агента (6768 только с localhost и tailnet — ровно то же нужно твоему ComfyUI без авторизации); пейринг по имени, а не по IP; правило «диспетчер — только один»; заранее договориться, что обязательно возвращается к человеку; ежедневная проверка аккаунта утром.</p></div>
+      <p class="caveat">Что НЕ брать: сам Grok Bot как дом для супервизора — машину меняют без предупреждения (30 сентября стёрли всё вне /home), а флаг --dangerously-skip-permissions прямо против твоего правила подтверждений для трат, постов и удалений. И это не гарантия от бана Claude — автор честно пишет, что кого-то банили после одного логина.</p>
+      <div class="tags"><span class="tag">Tailscale</span><span class="tag">watchdog</span><span class="tag">Orca</span><span class="tag">фаервол</span></div>
+      <div class="card-foot"><span class="price">Гайд · X</span><a class="open" href="https://x.com/app_sail/status/2125515961692541206" target="_blank" rel="noopener">Оригинал гайда на X →</a><button type="button" class="share-btn" data-share aria-label="Поделиться этой записью"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Поделиться</button></div>
+    </article>
+
+    <article class="card" id="grok-bot-harness" data-cat="guides agents" data-search="grok bot beamnxw harness упряжка компания одного человека one-person company оператор operator researcher delivery bot skills навыки рутины routines above the line crm сметы воронка продаж одобрение">
+      <div class="card-top"><span class="catlabel">Гайд с X</span><span class="verdict v-good">Брать архитектуру</span></div>
+      <h3>Grok Bot как команда для компании из одного человека</h3>
+      <p class="domain">X Article · beamnxw · 2,5 млн просмотров</p>
+      <p class="desc">Статья <b>«Grok Bot Engineering: Set Up a Harness for Your One-Person Company»</b>. Суть: Grok Bot берёт на себя повторяющуюся подготовку и выполнение, а «упряжка» (<b>harness</b>) даёт каждой задаче владельца, текущий контекст, проверяемый результат и чёткую границу одобрения.</p>
+      <div class="use"><b>Семь шагов</b><p><b>1.</b> Создать Bot-«Оператора» с чёткой работой. <b>2.</b> Дать компании источник правды — бриф и доску работ. <b>3.</b> Подключить доступ вокруг первого рабочего процесса, включая Agent Computer и правила авто-проверки / «спроси сначала». <b>4.</b> У каждой задачи — проверка приёмки. <b>5.</b> Передачи работы между ботами — специалисты Researcher / Delivery Bot. <b>6.</b> Сохранять проверенные процессы как навыки (skills). <b>7.</b> Планировать повторяющуюся работу как рутины.</p></div>
+      <div class="use"><b>Плейбук и кейс Above the Line</b><p>Возьми услугу, которую покупают; каждый день ищи покупателей — бот исследует и пишет черновики, ты проверяешь до отправки; готовь сметы, пока говоришь со следующим лидом; бот обновляет CRM и готовит follow-up, а звонок, оффер и закрытие — твои. Официальный кейс Grok: <b>рост воронки продаж на 140%</b>, <b>11 забронированных мероприятий</b>, смета за <b>30 секунд вместо дней</b> (с 2–3 смет в неделю до 10–12), <b>146 страниц площадок</b>, собранных ботом. Почему в базе: та же архитектура, что и у супервизора на Hermes — оператор, границы одобрения, рутины, — только на Grok Bot.</p></div>
+      <p class="caveat">«Как разбогатеть» — это рекламная упаковка автора поста, а не цитата Маска; сам Маск называл Grok Bot «супер-умным и весёлым сотрудником», а цифры кейса совпадают с официальным кейсом Grok.</p>
+      <div class="tags"><span class="tag">Grok Bot</span><span class="tag">harness</span><span class="tag">Operator</span><span class="tag">Researcher / Delivery Bot</span><span class="tag">skills</span><span class="tag">рутины</span></div>
+      <div class="card-foot"><span class="price">Гайд · X Article</span><span class="open" style="color:var(--muted)">Автор: beamnxw</span><button type="button" class="share-btn" data-share aria-label="Поделиться этой записью"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Поделиться</button></div>
+    </article>
+
+    <article class="card" id="android2linux" data-cat="tools agents" data-search="android2linux телефон linux сервер github skill xiaomi poco ssh telegram бот">
+      <div class="card-top"><span class="catlabel">Модели и инструменты</span><span class="verdict v-bad">Тебе не подходит</span></div>
+      <h3>android2linux — старый Android как Linux-сервер</h3>
+      <p class="desc">Open-source Skill на GitHub: превращает пылящийся Android-телефон в Linux-сервер без аренды и без лимита по времени. Claude Code или Codex ведёт через всю переделку; после неё — SSH, Telegram-бот, Python-скрипты, лёгкий сайт, автоматизация 24/7. У телефона свои батарея, экран и Wi-Fi.</p>
+      <div class="use"><b>Почему в базе, если не подходит</b><p>Чтобы не возвращаться к идее второй раз: ответ уже проверен по ответам и репозиторию, а не по заголовку поста.</p></div>
+      <p class="caveat">Поддерживаются только два телефона: Xiaomi 6 и Poco X3 Pro. Твои Redmi Note 13 Pro+ и Note 10 Pro — не в списке. Публичного IP нет, только локальная сеть. Репозиторию неделя (создан 22 ноября, 31 коммит). Плюс телефон вечно на зарядке — вздутые батареи и риск пожара.</p>
+      <div class="tags"><span class="tag">GitHub Skill</span><span class="tag">только 2 модели</span><span class="tag">локалка</span></div>
+      <div class="card-foot"><span class="price">Бесплатно</span><span class="open" style="color:var(--muted)">VPS остаётся домом</span><button type="button" class="share-btn" data-share aria-label="Поделиться этой записью"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Поделиться</button></div>
+    </article>
+
+    <article class="card" id="laya-mlx" data-cat="tools" data-search="laya mlx локальная модель типовые решения вероятности mcp cli 421 миллион 13 миллисекунд">
+      <div class="card-top"><span class="catlabel">Модели и инструменты</span><span class="verdict v-good">В стек супервизора</span></div>
+      <h3>laya-mlx — локальная модель для типовых решений</h3>
+      <p class="domain">github.com/mizorewww/laya-mlx</p>
+      <p class="desc">Лёгкая локальная модель, которая не пишет текст, а отвечает на строго заданные вопросы: выбрать вариант, оценить по шкале или сказать «да/нет» — и возвращает вероятность для каждого ответа. Один короткий вопрос — 13 мс (мультиязычная версия — 7 мс), модель всего 421 млн параметров, полностью локально, без облака и без PyTorch. 7 тыс. звёзд, лицензия Apache.</p>
+      <div class="use"><b>Чем полезно тебе</b><p>Есть CLI, HTTP-сервер и MCP-сервер — то есть супервизор может дёргать её как быстрый дешёвый «роутер решений» для рутины, не тратя большую модель и токены Orca на каждый чих.</p></div>
+      <div class="tags"><span class="tag">локально</span><span class="tag">MCP</span><span class="tag">Apache</span><span class="tag">13 мс</span></div>
+      <div class="card-foot"><span class="price">Бесплатно, open source</span><a class="open" href="https://github.com/mizorewww/laya-mlx" target="_blank" rel="noopener">Репозиторий на GitHub →</a><button type="button" class="share-btn" data-share aria-label="Поделиться этой записью"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Поделиться</button></div>
+    </article>
+
+    <article class="card" id="agentic-design-patterns" data-cat="guides tools" data-search="agentic design patterns книга гулли gulli паттерны агенты роутинг память mcp human in the loop">
+      <div class="card-top"><span class="catlabel">Гайды и книги</span><span class="verdict v-good">Читать выборочно</span></div>
+      <h3>«Agentic Design Patterns» — Антонио Гулли, 482 стр.</h3>
+      <p class="desc">Книга-справочник по паттернам агентных систем, которую ты прислала файлом (бесплатная копия ходит на GitHub). Вердикт после полного чтения: читать стоит, но не от корки до корки — как справочник по 6–8 главам: роутинг, tool use, рефлексия, мультиагентность, память, MCP, цели и мониторинг, human-in-the-loop, гардрейлы и оценка. Паттерны настоящие и ложатся прямо на конструкцию супервизора.</p>
+      <div class="use"><b>Чем полезно тебе</b><p>Это твой источник качества как куратора: сверять архитектурные решения завода и супервизора с книгой, а не с постами. Код в книге иллюстративный и на платных облачных API — брать идеи, а не примеры буквально.</p></div>
+      <p class="caveat">Во всей книге нет ни одного измеренного числа. И главное: слоя «Jev» в книге нет вообще — слов Jev / Laya / typed decision там ноль. Jev — отдельный проект jevforagents.com, видео просто склеило их вместе.</p>
+      <div class="tags"><span class="tag">482 стр.</span><span class="tag">Springer, 2025</span><span class="tag">справочник</span></div>
+      <div class="card-foot"><span class="price">Платная · есть копия на GitHub</span><a class="open" href="https://www.amazon.com/Agentic-Design-Patterns-Hands-Intelligent/dp/3032014018/" target="_blank" rel="noopener">Страница книги →</a><button type="button" class="share-btn" data-share aria-label="Поделиться этой записью"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Поделиться</button></div>
+    </article>
+
+    <article class="card" id="dictator" data-cat="tools agents" data-search="dictator macos диктовка telegram агент option голос текст">
+      <div class="card-top"><span class="catlabel">Модели и инструменты</span><span class="verdict v-info">Интересно, но Mac-only</span></div>
+      <h3>Dictator для macOS — диктовка + агент в Telegram</h3>
+      <p class="desc">Две вещи в одной: зажимаешь Option в любом приложении и говоришь — текст сам печатается там, где курсор, с живым транскриптом, без окошек и полей ввода. И агент: пишешь или наговариваешь голосовое в закреплённый чат AI Assistant в Telegram — он ищет, делает задачи и отвечает туда же.</p>
+      <div class="use"><b>Чем полезно тебе</b><p>Образец того, как выглядит «главный агент под рукой»: один вход через Telegram, голос вместо печати. Полезно как референс интерфейса для твоего супервизора, даже если сам продукт не встанет.</p></div>
+      <p class="caveat">Только macOS. У тебя Windows — напрямую не использовать, брать только идею связки «Telegram + голос + агент».</p>
+      <div class="tags"><span class="tag">macOS</span><span class="tag">Telegram</span><span class="tag">голос</span></div>
+      <div class="card-foot"><span class="price">Недавний релиз</span><span class="open" style="color:var(--muted)">Референс, не установка</span><button type="button" class="share-btn" data-share aria-label="Поделиться этой записью"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Поделиться</button></div>
+    </article>
+
+    <article class="card" id="hermes-agent" data-cat="agents" data-search="hermes agent nousresearch супервизор 0.23.2 orca кастомный провайдер telegram allowed users">
+      <div class="card-top"><span class="catlabel">Агенты 24/7</span><span class="verdict v-good">Ядро стека</span></div>
+      <h3>Hermes Agent — супервизор 24/7</h3>
+      <p class="domain">hermes-agent.nousresearch.com</p>
+      <p class="desc">Агент от NousResearch в роли супервизора: живёт постоянно, принимает задачи, следит за исполнителями и возвращает результат человеку. Ставить <b>версию 0.23.2 или новее</b> — более ранние не брать.</p>
+      <div class="use"><b>Чем полезно тебе</b><p>Это главный кандидат на роль твоего always-on супервизора на собственном VPS. Orca подключается как кастомный провайдер — твои модели и бесплатные цепочки работают через него без подписки. В Telegram доступ запирается строго: <b>TELEGRAM_ALLOWED_USERS — только твой ID</b>, никого больше.</p></div>
+      <p class="caveat">Подтверждения для трат, постов и удалений у Hermes не отключаются — это правило остаётся в силе при любой настройке.</p>
+      <div class="tags"><span class="tag">NousResearch</span><span class="tag">≥ 0.23.2</span><span class="tag">Orca-провайдер</span><span class="tag">Telegram</span></div>
+      <div class="card-foot"><span class="price">Open source</span><a class="open" href="https://hermes-agent.nousresearch.com" target="_blank" rel="noopener">Открыть сайт →</a><button type="button" class="share-btn" data-share aria-label="Поделиться этой записью"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Поделиться</button></div>
+    </article>
+
+    <article class="card" id="n8n" data-cat="agents tools" data-search="n8n детерминированный исполнитель вебхуки comfyui api автоматизация workflow уже стоит сервер">
+      <div class="card-top"><span class="catlabel">Агенты 24/7</span><span class="verdict v-good">Уже стоит</span></div>
+      <h3>n8n — детерминированный исполнитель</h3>
+      <p class="desc">Автоматизация по жёстким сценариям: триггер → шаги → результат, без импровизации модели. У тебя n8n <b>уже стоит на собственном сервере</b> — ставить заново не нужно.</p>
+      <div class="use"><b>Чем полезно тебе</b><p>Вебхуки из n8n дёргают ComfyUI API — так завод получает предсказуемые пайплайны: одна и та же задача выполняется одинаково каждый раз. Всё, что должно быть детерминированным, идёт через n8n, а не через агента.</p></div>
+      <p class="caveat">n8n не заменяет супервизора: он не рассуждает и не принимает решений. Рассуждение — Hermes, исполнение по правилам — n8n.</p>
+      <div class="tags"><span class="tag">вебхуки</span><span class="tag">ComfyUI API</span><span class="tag">свой сервер</span></div>
+      <div class="card-foot"><span class="price">Уже развёрнут</span><a class="open" href="https://n8n.io" target="_blank" rel="noopener">Сайт n8n →</a><button type="button" class="share-btn" data-share aria-label="Поделиться этой записью"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Поделиться</button></div>
+    </article>
+
+    <article class="card" id="openclaw" data-cat="agents" data-search="openclaw не брать clawhavoc cve-2026-25253 уязвимость открытые инстансы 21000 безопасность">
+      <div class="card-top"><span class="catlabel">Агенты 24/7</span><span class="verdict v-bad">Не брать</span></div>
+      <h3>OpenClaw — пропустить</h3>
+      <p class="desc">Агентный фреймворк, который в феврале 2026 отметился инцидентом <b>ClawHavoc</b> и уязвимостью <b>CVE-2026-25253</b>. В открытом доступе тогда нашлось <b>21 000+ незащищённых инстансов</b> — люди ставили его наружу без защиты.</p>
+      <div class="use"><b>Почему в базе</b><p>Чтобы решение «не брать» было зафиксировано с причинами, а не по памяти. Для роли супервизора у тебя уже есть Hermes — возвращаться к OpenClaw смысла нет.</p></div>
+      <p class="caveat">Урок шире самого OpenClaw: любой агент с доступом наружу без фаервола, allowlist и подтверждений — это открытый инстанс из той самой статистики.</p>
+      <div class="tags"><span class="tag">ClawHavoc · фев 2026</span><span class="tag">CVE-2026-25253</span><span class="tag">21 000+ инстансов</span></div>
+      <div class="card-foot"><span class="price">—</span><span class="open" style="color:var(--muted)">Не устанавливать</span><button type="button" class="share-btn" data-share aria-label="Поделиться этой записью"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Поделиться</button></div>
+    </article>
+
+    <article class="card" id="morlex-recipe" data-cat="agents guides" data-search="рецепт morlex grok bot главный hermes рабочий 24/7 ноль открытых портов задачи дольше 10 минут">
+      <div class="card-top"><span class="catlabel">Гайд · рецепт</span><span class="verdict v-good">Схема работы</span></div>
+      <h3>Рецепт Morlex: Grok Bot — главный, Hermes — рабочий</h3>
+      <p class="desc">Проверенная схема разделения ролей: <b>Grok Bot — главный</b> (принимает задачи и командует), <b>Hermes — рабочий 24/7</b> (делает). Открытых портов — <b>ноль</b>: всё общение идёт через исходящие подключения и закрытые каналы.</p>
+      <div class="use"><b>Чем полезно тебе</b><p>Главное правило маршрутизации: <b>задачи дольше 10 минут уходят в Hermes</b>, быстрые остаются у главного. Это та же логика «один диспетчер», что и в гайде Asa, — только роли расписаны по времени задачи.</p></div>
+      <p class="caveat">Ноль открытых портов — не пожелание, а часть рецепта. Любой порт агента наружу ломает схему и возвращает к рискам из истории OpenClaw.</p>
+      <div class="tags"><span class="tag">Grok Bot</span><span class="tag">Hermes</span><span class="tag">0 портов</span><span class="tag">&gt;10 мин → Hermes</span></div>
+      <div class="card-foot"><span class="price">Рецепт из разбора</span><span class="open" style="color:var(--muted)">Схема, не сервис</span><button type="button" class="share-btn" data-share aria-label="Поделиться этой записью"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Поделиться</button></div>
+    </article>
+
+    <article class="card" id="loutchone-stack" data-cat="agents guides" data-search="стек loutchone claude hermes vps tailscale obsidian granola github n8n детерминированные задачи">
+      <div class="card-top"><span class="catlabel">Гайд · стек</span><span class="verdict v-info">Референс-стек</span></div>
+      <h3>Стек Loutchone — полный набор одного человека</h3>
+      <p class="desc">Собранный рабочий стек: <b>Claude + Hermes + VPS + Tailscale + Obsidian + Granola + GitHub + n8n</b>. Каждый элемент на своём месте: модели рассуждают, Hermes работает 24/7, VPS — дом, Tailscale — закрытая сеть, Obsidian — память, Granola — заметки встреч, GitHub — код, n8n — автоматизация.</p>
+      <div class="use"><b>Чем полезно тебе</b><p>Почти один в один твой план супервизора — можно сверять свои решения с этим набором. Ключевое уточнение автора: <b>n8n — только для детерминированных задач</b>, всё остальное — агентам.</p></div>
+      <div class="tags"><span class="tag">Claude</span><span class="tag">Hermes</span><span class="tag">Tailscale</span><span class="tag">Obsidian</span><span class="tag">Granola</span><span class="tag">n8n</span></div>
+      <div class="card-foot"><span class="price">Стек из разбора</span><span class="open" style="color:var(--muted)">Сверять со своим планом</span><button type="button" class="share-btn" data-share aria-label="Поделиться этой записью"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Поделиться</button></div>
+    </article>
+
+    <article class="card" id="openshell" data-cat="agents tools" data-search="openshell sandbox nousresearch официальный плагин hermes песочница nvidia ключи снаружи">
+      <div class="card-top"><span class="catlabel">Агенты 24/7</span><span class="verdict v-good">Безопасность</span></div>
+      <h3>OpenShell sandbox — Hermes в песочнице NVIDIA</h3>
+      <p class="desc"><b>Официальный плагин NousResearch</b>: запускает Hermes внутри песочницы NVIDIA OpenShell. Агент работает в изолированной среде, а <b>ключи остаются снаружи</b> песочницы — агент ими пользуется, но не видит и не может унести.</p>
+      <div class="use"><b>Чем полезно тебе</b><p>Прямой ответ на боль из гайда Asa, где ключи Orca в песочнице Grok Bot лежали в открытом виде. Здесь архитектура обратная: секреты не попадают внутрь среды исполнения вообще.</p></div>
+      <p class="caveat">Брать только официальный плагин от NousResearch — сторонние «песочницы для Hermes» с тем же названием не подходят под это описание.</p>
+      <div class="tags"><span class="tag">NousResearch</span><span class="tag">NVIDIA OpenShell</span><span class="tag">ключи снаружи</span></div>
+      <div class="card-foot"><span class="price">Плагин для Hermes</span><a class="open" href="https://hermes-agent.nousresearch.com" target="_blank" rel="noopener">К Hermes Agent →</a><button type="button" class="share-btn" data-share aria-label="Поделиться этой записью"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Поделиться</button></div>
+    </article>
+
+    <article class="card" id="obsidian-buzzoni" data-cat="tools agents" data-search="obsidian хранилище buzzoni три агента проверка 02:00 claim source дата подтверждения 30 дней неподтверждено заметки">
+      <div class="card-top"><span class="catlabel">Модели и инструменты</span><span class="verdict v-good">Паттерн памяти</span></div>
+      <h3>Obsidian-хранилище Buzzoni — память с проверкой фактов</h3>
+      <p class="desc">Схема ведения базы знаний в Obsidian силами <b>трёх агентов</b> с ночной проверкой в <b>02:00</b>. У каждой заметки обязательные поля: <b>claim</b> (утверждение) + <b>source</b> (источник) + <b>дата последнего подтверждения</b>.</p>
+      <div class="use"><b>Чем полезно тебе</b><p>Правило свежести: <b>30 дней без свежего источника = заметка считается неподтверждённой</b>. Это готовая дисциплина для любой базы, которая растёт из ссылок, — включая эту: факт без источника и даты быстро превращается в слух.</p></div>
+      <div class="tags"><span class="tag">Obsidian</span><span class="tag">3 агента</span><span class="tag">проверка 02:00</span><span class="tag">claim + source</span></div>
+      <div class="card-foot"><span class="price">Паттерн из разбора</span><span class="open" style="color:var(--muted)">Применять к своим заметкам</span><button type="button" class="share-btn" data-share aria-label="Поделиться этой записью"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Поделиться</button></div>
+    </article>
+
+    <article class="card" id="dify-nanoclaw" data-cat="agents tools" data-search="dify nanoclaw альтернативы flowise мёртв архив август 2026 агентные платформы">
+      <div class="card-top"><span class="catlabel">Агенты 24/7</span><span class="verdict v-info">Альтернативы</span></div>
+      <h3>Dify и NanoClaw — альтернативы, Flowise — всё</h3>
+      <p class="desc">Две живые альтернативы на случай, если основной стек не зайдёт: <b>Dify</b> — платформа для LLM-приложений и воркфлоу, <b>NanoClaw</b> — лёгкий агентный вариант. А вот <b>Flowise мёртв: репозиторий ушёл в архив в августе 2026</b> — новые проекты на нём не начинать.</p>
+      <div class="use"><b>Чем полезно тебе</b><p>Запасные варианты зафиксированы заранее, чтобы не искать их в панике. И наоборот: Flowise можно смело вычёркивать из любых подборок, которые ещё будут попадаться, — они устарели.</p></div>
+      <p class="caveat">Альтернативы — не замена плану: супервизором остаётся Hermes, исполнителем — n8n. Dify и NanoClaw — план Б, а не повод перебирать стек заново.</p>
+      <div class="tags"><span class="tag">Dify</span><span class="tag">NanoClaw</span><span class="tag">Flowise · архив 08.2026</span></div>
+      <div class="card-foot"><span class="price">План Б</span><a class="open" href="https://dify.ai" target="_blank" rel="noopener">Сайт Dify →</a><button type="button" class="share-btn" data-share aria-label="Поделиться этой записью"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Поделиться</button></div>
+    </article>
+
+    <article class="card" id="jev" data-cat="tools guides" data-search="jev jevforagents 9 архитектур бесплатно typed decision слой не в книге гулли">
+      <div class="card-top"><span class="catlabel">Модели и инструменты</span><span class="verdict v-info">Отдельный проект</span></div>
+      <h3>Jev — 9 архитектур для агентов, бесплатно</h3>
+      <p class="domain">jevforagents.com</p>
+      <p class="desc">Проект Jev: <b>9 архитектур</b> для построения агентов, материалы отдаются <b>бесплатно</b>. Это самостоятельный проект со своим сайтом — не глава и не приложение какой-либо книги.</p>
+      <div class="use"><b>Чем полезно тебе</b><p>Ещё один источник архитектурных решений для супервизора — в пару к книге Гулли, но отдельно от неё. Родственная идея с laya-mlx: решения агента как типизированные выборы, а не свободный текст.</p></div>
+      <p class="caveat">Не путать с книгой «Agentic Design Patterns»: <b>слоя Jev в книге нет</b> — там ноль упоминаний Jev. Видео, которое их склеило, ошибается; это два разных источника.</p>
+      <div class="tags"><span class="tag">9 архитектур</span><span class="tag">бесплатно</span><span class="tag">не из книги</span></div>
+      <div class="card-foot"><span class="price">Бесплатно</span><a class="open" href="https://jevforagents.com" target="_blank" rel="noopener">Открыть jevforagents.com →</a><button type="button" class="share-btn" data-share aria-label="Поделиться этой записью"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Поделиться</button></div>
+    </article>
+
+    <article class="card" id="fast-decomp" data-cat="tools" data-search="fast-decomp декомпилер rust mit ghidra быстрее 201 543 experimental mcp сервер dimitrifourny">
+      <div class="card-top"><span class="catlabel">Модели и инструменты</span><span class="verdict v-warn">Experimental</span></div>
+      <h3>fast-decomp — декомпилер на Rust, собранный Claude</h3>
+      <p class="domain">github.com/DimitriFourny/fast-decomp</p>
+      <p class="desc">Статический декомпилер x86-64 (PE/ELF → C-подобный псевдокод), который Claude писал несколько недель на VPS. Лицензия <b>MIT</b>, заявленная скорость — <b>в 201–543 раза быстрее Ghidra</b>: OpenTTD за 6 секунд против 27 минут, редактор Godot (133 МБ) за 28 секунд там, где Ghidra за 6,5 часов не выдала ничего. Есть serve-режим и <b>MCP-сервер для агентов</b>.</p>
+      <div class="use"><b>Чем полезно тебе</b><p>Как инструмент — быстрый первый взгляд на бинарь. Как кейс — доказательство, что агент на VPS за недели автономной работы может довести open-source проект до рабочего состояния.</p></div>
+      <p class="caveat">Статус — <b>experimental</b>. Главный открытый вопрос из ответов под постом: <b>правильность вывода против Ghidra не доказана</b> — скорость измерена, корректность декомпиляции системно не сверялась. Выводу верить только после проверки.</p>
+      <div class="tags"><span class="tag">Rust</span><span class="tag">MIT</span><span class="tag">MCP</span><span class="tag">experimental</span></div>
+      <div class="card-foot"><span class="price">Бесплатно, open source</span><a class="open" href="https://github.com/DimitriFourny/fast-decomp" target="_blank" rel="noopener">Репозиторий на GitHub →</a><button type="button" class="share-btn" data-share aria-label="Поделиться этой записью"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Поделиться</button></div>
+    </article>
+
+    <article class="card" id="six-forums" data-cat="guides" data-search="форумы linux do v2ex nodeseek hacker news hostloc product hunt инвайт xianyu обзоры vps сообщества">
+      <div class="card-top"><span class="catlabel">Гайды и книги</span><span class="verdict v-info">Где читать</span></div>
+      <h3>Шесть форумов, где всё появляется первым</h3>
+      <p class="desc"><b>Linux DO</b> (linux.do) — самое техническое место китайского интернета, AI и опенсорс всплывают там первыми. <b>V2EX</b> (v2ex.com) — старый форум программистов. <b>NodeSeek</b> (nodeseek.com) — сообщество игроков с VPS: обзоры продавцов, маршруты, ловушки. <b>Hacker News</b> (news.ycombinator.com) — источник мировых технических новостей. <b>HostLoc</b> (hostloc.com) — ветераны хостинга и вся история VPS-продавцов. <b>Product Hunt</b> (producthunt.com) — ежедневный рейтинг новых продуктов.</p>
+      <div class="use"><b>Чем полезно тебе</b><p>NodeSeek и HostLoc — для проверки VPS-продавцов перед покупкой; Linux DO и Hacker News — чтобы узнавать про инструменты раньше ленты X; Product Hunt — витрина того, что запускают другие.</p></div>
+      <p class="caveat">Linux DO закрыт инвайтами: код продают на Xianyu дорого, а аккаунт удаляют за неактивность — заведёшь, придётся заходить регулярно.</p>
+      <div class="tags"><span class="tag">linux.do</span><span class="tag">v2ex.com</span><span class="tag">nodeseek.com</span><span class="tag">news.ycombinator.com</span><span class="tag">hostloc.com</span><span class="tag">producthunt.com</span></div>
+      <div class="card-foot"><span class="price">Бесплатно · Linux DO по инвайту</span><a class="open" href="https://news.ycombinator.com" target="_blank" rel="noopener">Начать с Hacker News →</a><button type="button" class="share-btn" data-share aria-label="Поделиться этой записью"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Поделиться</button></div>
+    </article>
+
+    <article class="card" id="google-cloud-guide" data-cat="guides vps" data-search="гайд google cloud выжать бесплатно linlin454136 300 триал ai pro e2-micro тайвань sing-box reality duckdns antigravity трафик китай аккаунт россия">
+      <div class="card-top"><span class="catlabel">Гайд с X</span><span class="verdict v-warn">С оговорками</span></div>
+      <h3>Гайд с X: выжать Google Cloud почти бесплатно</h3>
+      <p class="desc">Схема от linlin454136 (27 ноября): <b>$300 триала + $10/мес от Google AI Pro</b> → три тайваньских VPS <b>e2-micro</b> (30 ГБ) меньше чем за <b>$2/мес из своего кармана</b>. Каждая машина — $9.94/мес, почти полностью покрывается кредитом; одна онлайн, две холодные выключены. Развёртывание — автоматически через <b>Antigravity</b> одним промптом за 2 минуты. Прокси сверху: <b>sing-box + Reality + DuckDNS</b>.</p>
+      <div class="use"><b>Чем полезно тебе</b><p>Если появится доступ к Google-аккаунту нужного региона — это почти бесплатные дополнительные узлы под прокси и тесты по готовой инструкции, а не с нуля.</p></div>
+      <p class="caveat">Разбор в ответах: трафик в Китай <b>не</b> бесплатный — <b>$0.19/ГБ</b>; выключенные машины всё равно могут списывать деньги; счёт $10.20 против кредита $10 не оставляет запаса на ошибку. И главное: <b>создать Google-аккаунт из России нельзя</b> — нужны США, Япония или Сингапур и карта, которую примет Google.</p>
+      <div class="tags"><span class="tag">$300 триал</span><span class="tag">e2-micro ×3</span><span class="tag">Antigravity</span><span class="tag">Тайвань</span></div>
+      <div class="card-foot"><span class="price">Гайд · X</span><a class="open" href="https://x.com/linlin454136/status/2126195249362108527" target="_blank" rel="noopener">Оригинал гайда на X →</a><button type="button" class="share-btn" data-share aria-label="Поделиться этой записью"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Поделиться</button></div>
+    </article>
+
+    <article class="card" id="residential-ip" data-cat="proxy" data-search="статические жилые ip residential webshare cliproxy novproxy сша великобритания alipay чистота дата-центровые япония непроверено">
+      <div class="card-top"><span class="catlabel">Прокси и VPN</span><span class="verdict v-warn">Заявления автора</span></div>
+      <h3>Статические жилые IP: Webshare, Cliproxy, Novproxy</h3>
+      <p class="desc">Три сервиса статических residential-IP из разбора: <b>Webshare</b> (webshare.io) — <b>$18/год за 2 ноды</b>, около $0.70 за ноду в месяц, чистота IP заявлена 90–100; <b>Cliproxy</b> — $5/мес, оплата Alipay; <b>Novproxy</b> — $3.80/мес, оплата Alipay. Работают только <b>США и Великобритания</b>.</p>
+      <div class="use"><b>Чем полезно тебе</b><p>Жилой IP — твой следующий шаг, если дата-центровые адреса продолжат ловить бот-чеки YouTube. Cliproxy и Novproxy принимают Alipay — а он у тебя работает без китайской карты. Цены на порядок ниже аренды VPS с жилым IP из каталога huarun.win.</p></div>
+      <p class="caveat">Японские IP у Webshare — <b>дата-центровые</b>, а не жилые, не ведись на список стран. И всё перечисленное — <b>заявления автора разбора, независимо не проверено</b>: чистоту и «жилость» IP проверяй на месте перед любыми аккаунтами.</p>
+      <div class="tags"><span class="tag">Webshare $18/год</span><span class="tag">Cliproxy $5/мес</span><span class="tag">Novproxy $3.80/мес</span><span class="tag">US / UK</span></div>
+      <div class="card-foot"><span class="price">от $3.80 / мес</span><a class="open" href="https://www.webshare.io" target="_blank" rel="noopener">Открыть Webshare →</a><button type="button" class="share-btn" data-share aria-label="Поделиться этой записью"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Поделиться</button></div>
+    </article>
+
+    <article class="card" id="huashu-motion" data-cat="tools agents" data-search="huashu-motion alchaincyf github agent skill claude code codex режиссёр режиссер ролик запуск продукта gsap canvas three.js svg саундтрек abc нотная запись фортепиано струнные барабаны звуковые эффекты mp4 mov webm gif вертикаль 1080 1920 npx skills add node ffmpeg mit macos motion graphics хук 3 секунды deepseek v4.1 flash">
+      <div class="card-top"><span class="catlabel">Модели и инструменты</span><span class="verdict v-good">Для анимированных роликов</span></div>
+      <h3>huashu-motion — агент-режиссёр ролика для запуска продукта</h3>
+      <p class="domain">github.com/alchaincyf/huashu-motion</p>
+      <p class="desc">Agent Skill, который превращает кодового агента (Claude Code, Codex и другие) в режиссёра ролика для запуска продукта. Агент читает продукт, предлагает <b>три направления</b>, пишет весь фильм кодом (<b>GSAP, Canvas, Three.js, SVG</b>) в одном <span style="font-family:'JetBrains Mono',monospace;font-size:13px">index.html</span> и сам сочиняет саундтрек: нотная запись <b>ABC</b>, локальные сэмплы фортепиано / струнных / барабанов, <b>23 звуковых эффекта</b>, без платных API.</p>
+      <div class="use"><b>Как работать и что на выходе</b><p>Правки — кликом по кадру: нажал <b>C</b>, кликнул кадр, написал, что поменять, — агент правит только эту сцену. Экспорт: <b>MP4, прозрачный MOV, WebM, GIF, вертикаль 1080×1920</b>. Установка: <span style="font-family:'JetBrains Mono',monospace;font-size:13px;word-break:break-all">npx skills add alchaincyf/huashu-motion</span>. Нужно: <b>Node 22+, Chrome, FFmpeg</b>. Пример из README: 22-секундный ролик на DeepSeek V4.1 Flash — <b>меньше $2</b>. Правила режиссуры замерены на 21 реальном ролике запуска и 142 motion-роликах: <b>хук в первые 3 секунды</b>.</p></div>
+      <p class="caveat">Это кодовая анимация (motion graphics), а не съёмка — для стильных анимированных роликов и анонсов отлично, живое видео и реальных людей не генерирует. Тестировалось только на macOS.</p>
+      <div class="tags"><span class="tag">MIT · ~3,4K звёзд</span><span class="tag">GSAP / Three.js</span><span class="tag">саундтрек без платных API</span><span class="tag">Node 22+ · FFmpeg</span></div>
+      <div class="card-foot"><span class="price">Бесплатно, MIT</span><a class="open" href="https://github.com/alchaincyf/huashu-motion" target="_blank" rel="noopener">Репозиторий на GitHub →</a><button type="button" class="share-btn" data-share aria-label="Поделиться этой записью"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Поделиться</button></div>
+    </article>
+
+    <article class="card" id="last30days-skill" data-cat="tools agents" data-search="last30days-skill mvanhorn github skill исследование research последние 30 дней reddit x youtube tiktok github hacker news polymarket xiaohongshu instagram threads arxiv techmeme linkedin claude code codex cursor antigravity вовлечённость вовлеченность отчёт отчет источники конкуренты тёмные лошадки темные лошадки опенсорс виральные темы">
+      <div class="card-top"><span class="catlabel">Модели и инструменты</span><span class="verdict v-good">Для исследований</span></div>
+      <h3>last30days-skill — исследование по десятку платформ сразу</h3>
+      <p class="domain">github.com/mvanhorn/last30days-skill</p>
+      <p class="desc">Опенсорсный Skill для исследования (<b>69K звёзд, 6K форков</b>). Ставится на <b>Claude Code, Codex, Cursor, Antigravity</b>: агент одновременно тянет данные с десятка платформ — <b>Reddit, X, YouTube, TikTok, GitHub, Hacker News, Polymarket, Xiaohongshu, Instagram, Threads, arXiv, Techmeme, LinkedIn</b>, — перекрестно проверяет, сортирует по реальной вовлечённости и выдаёт отчёт с данными, выводами и источниками.</p>
+      <div class="use"><b>Чем полезно тебе</b><p>Для поиска爆款-тем, слежки за конкурентами и раннего поиска тёмных лошадок среди опенсорса — вместо ручного обхода каждой платформы по отдельности.</p></div>
+      <p class="caveat">Самое ценное — связка <b>Reddit/X + Polymarket</b> (обсуждения + реальные деньги). Один и тот же первоисточник на десяти платформах — это не десять доказательств, даты и репосты стоит проверять.</p>
+      <div class="tags"><span class="tag">69K звёзд · 6K форков</span><span class="tag">Reddit / X / Polymarket</span><span class="tag">отчёт с источниками</span></div>
+      <div class="card-foot"><span class="price">Бесплатно, open source</span><a class="open" href="https://github.com/mvanhorn/last30days-skill" target="_blank" rel="noopener">Репозиторий на GitHub →</a><button type="button" class="share-btn" data-share aria-label="Поделиться этой записью"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Поделиться</button></div>
+    </article>
+
+    <article class="card" id="muse-video-skills" data-cat="tools" data-search="muse video skills киностудия muse-video-prompt-skill masonmosen muse-animated-short-film sonlovinbot muse-video-skill luojiangyong useapi muse-api промпты персонаж сегменты 10 секунд склейка match-cut мультфильм короткометражный озвучка mp4 ffmpeg замена лица оживление фото рекламные кейсы">
+      <div class="card-top"><span class="catlabel">Модели и инструменты</span><span class="verdict v-warn">Не автолиния</span></div>
+      <h3>Muse video skills — набор скиллов, превращающих Muse в киностудию</h3>
+      <p class="domain">Связка из 4 репозиториев на GitHub</p>
+      <p class="desc">Не один сайт, а связка репозиториев: скиллы ставят промпты и каркас видеопроизводства — от кинематографичных промптов до полного цикла анимационного короткометражного фильма и пакетной генерации.</p>
+      <div class="use"><b>Что внутри связки</b><p><a href="https://github.com/masonmosen/muse-video-prompt-skill" target="_blank" rel="noopener"><b>muse-video-prompt-skill</b></a> — шестичастные кинематографичные промпты, контроль персонажа, разбивка на сегменты по 10 секунд и бесшовная склейка, авто-проверка кадров, китайский туториал. <a href="https://github.com/sonlovinbot-team/Muse-animated-short-film" target="_blank" rel="noopener"><b>Muse-animated-short-film</b></a> — полный цикл анимационного короткометражного: персонаж → сценарий → ключевые кадры → видео → озвучка → готовый MP4; жёсткие правила: единый формат кадра на весь проект и последний кадр сцены = первый кадр следующей (match-cut). <a href="https://github.com/LuoJiangYong/muse-video-skill" target="_blank" rel="noopener"><b>muse-video-skill</b></a> — виртуальная съёмочная группа: 6 ролей (режиссёр / сценарист / оператор / художник / эффекты / звук) + 38 классических рекламных и кино-кейсов, выдаёт только планирование и промпты, не рендерит. <a href="https://github.com/useapi/muse-api" target="_blank" rel="noopener"><b>useapi/muse-api</b></a> — автоматическая пакетная генерация: текст/картинка в видео, оживление фото, замена лица, параллельная генерация и авто-склейка через FFmpeg, установка одной строкой <span style="font-family:'JetBrains Mono',monospace;font-size:13px;word-break:break-all">npx skills add useapi/muse-api</span>.</p></div>
+      <p class="caveat">useapi/muse-api — это <b>сторонний API, не официальный интерфейс Meta</b>. Общий вердикт: скиллы ставят промпты и каркас, экономят время, но главное узкое место — <b>консистентность персонажа между кадрами</b>; не относись к ним как к полностью автоматической линии.</p>
+      <div class="tags"><span class="tag">4 репозитория</span><span class="tag">промпты и каркас</span><span class="tag">match-cut</span><span class="tag">FFmpeg</span></div>
+      <div class="card-foot"><span class="price">Связка репозиториев</span><a class="open" href="https://github.com/masonmosen/muse-video-prompt-skill" target="_blank" rel="noopener">Первый репозиторий →</a><button type="button" class="share-btn" data-share aria-label="Поделиться этой записью"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Поделиться</button></div>
+    </article>
+
+    <article class="card" id="google-deep-research" data-cat="tools agents" data-search="google deep-research demolab gemini официальный скилл skill исследование research под-агенты субагенты pdf источники конфликты слепые тесты 90 процентов 16 строк npx skills add gemini-frontend-design дизайн страниц">
+      <div class="card-top"><span class="catlabel">Модели и инструменты</span><span class="verdict v-good">Официальный от Google</span></div>
+      <h3>Google deep-research — скилл для глубоких исследований в 16 строк</h3>
+      <p class="domain">github.com/google-gemini/demolab</p>
+      <p class="desc">Официальный скилл от Google из репозитория <b>google-gemini/demolab</b> — всего <b>16 строк</b>. Агент сам поднимает несколько под-агентов, лезет в оригинальные PDF, ограничивает шаги от зацикливания и помечает конфликтующие источники. В слепых тестах выигрывал у версии без скилла в <b>90% случаев</b>.</p>
+      <div class="use"><b>Установка и бонус в том же репозитории</b><p>Установка одной командой: <span style="font-family:'JetBrains Mono',monospace;font-size:13px;word-break:break-all">npx skills add google-gemini/demolab --skill deep-research</span>. В том же репозитории лежит <b>gemini-frontend-design</b> — скилл для красивых страниц.</p></div>
+      <p class="caveat">Сила не в объёме, а в правилах: параллельные под-агенты, первоисточники вместо пересказов и явная пометка противоречий — это то, чего обычному поиску агента не хватает.</p>
+      <div class="tags"><span class="tag">16 строк</span><span class="tag">под-агенты</span><span class="tag">оригинальные PDF</span><span class="tag">90% в слепых тестах</span></div>
+      <div class="card-foot"><span class="price">Бесплатно, open source</span><a class="open" href="https://github.com/google-gemini/demolab" target="_blank" rel="noopener">Репозиторий на GitHub →</a><button type="button" class="share-btn" data-share aria-label="Поделиться этой записью"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Поделиться</button></div>
+    </article>
+
+    <article class="card" id="blender-agent" data-cat="tools" data-search="blender агент 3d видео mcp for blender ahujasid 37k звёзд звезды claude модели материалы свет камера словами el4cteo blender-skills 28 скиллов arjun988 94 скилла режиссёр режиссер сторонний не официальный нужен установленный blender">
+      <div class="card-top"><span class="catlabel">Модели и инструменты</span><span class="verdict v-warn">Не официальный Blender</span></div>
+      <h3>Blender через агента — 3D-видео словами через MCP и скиллы</h3>
+      <p class="domain">Связка из 3 репозиториев на GitHub</p>
+      <p class="desc">Связка для 3D-видео: агент управляет открытым Blender словами — делает модели, материалы, свет и камеру без ручной возни в интерфейсе.</p>
+      <div class="use"><b>Что внутри связки</b><p><a href="https://github.com/ahujasid/mcp-for-blender" target="_blank" rel="noopener"><b>MCP for Blender</b></a> (ahujasid/mcp-for-blender, <b>37K звёзд</b>) — подключает Claude к открытому Blender и делает модели, материалы, свет, камеру словами. <a href="https://github.com/EL4CTEO/blender-skills" target="_blank" rel="noopener"><b>EL4CTEO/blender-skills</b></a> — <b>28 скиллов</b>, каждый скрипт проверен в настоящем Blender. <a href="https://github.com/arjun988/blender-skills" target="_blank" rel="noopener"><b>arjun988/blender-skills</b></a> — <b>94 скилла</b>, есть режиссёр, который сам раскидывает задачу по скиллам.</p></div>
+      <p class="caveat">Честно: пост называл это «командой Blender», но на деле это <b>не официальный Blender, а сторонний набор</b> поверх него. Нужен установленный Blender на своём компьютере — без него связка не работает.</p>
+      <div class="tags"><span class="tag">MCP · 37K звёзд</span><span class="tag">28 + 94 скилла</span><span class="tag">модели · свет · камера</span><span class="tag">нужен свой Blender</span></div>
+      <div class="card-foot"><span class="price">Бесплатно, open source</span><a class="open" href="https://github.com/ahujasid/mcp-for-blender" target="_blank" rel="noopener">MCP for Blender →</a><button type="button" class="share-btn" data-share aria-label="Поделиться этой записью"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Поделиться</button></div>
+    </article>
+
+    <article class="card" id="awesome-muse-skills" data-cat="tools" data-search="awesome muse skills каталог скиллов 2384 поиск установка">
+      <div class="card-top"><span class="catlabel">Модели и инструменты</span><span class="verdict v-good">Главный каталог скиллов</span></div>
+      <h3>Awesome Muse Skills</h3>
+      <p class="domain">github.com/aicodedecode/awesome-muse-skills</p>
+      <p class="desc">Каталог из 2 384 скиллов для Muse: 899 своих и 1 749 проверенных чужих из экосистемы, с проверкой безопасности и указанием источника и лицензии. Удобный сайт для поиска по всем скиллам и чтения SKILL.md. Среди импортов — Anthropics knowledge-work-plugins (264), affaan-m/ECC, pbakaus/impeccable, higgsfield-ai/skills, emilkowalski/skills, vercel-labs, openai/skills, microsoft/skills, huggingface/skills, google-gemini/gemini-skills.</p>
+      <div class="use"><b>Чем полезно тебе</b><p>Когда нужен скилл под конкретную задачу — искать на <a href="https://aicodedecode.github.io/awesome-muse-skills" target="_blank" rel="noopener">сайт для поиска</a> каталога по названию, читать SKILL.md, ставить себе.</p></div>
+      <p class="caveat">Это каталог, а не установка в один клик; у Muse пока нет официального потока установки скиллов — SKILL.md вставляется в чат.</p>
+      <div class="tags"><span class="tag">muse</span><span class="tag">skills</span><span class="tag">каталог</span></div>
+      <div class="card-foot"><span class="price">Бесплатно, MIT</span><a class="open" href="https://github.com/aicodedecode/awesome-muse-skills" target="_blank" rel="noopener">Открыть каталог →</a><button type="button" class="share-btn" data-share aria-label="Поделиться этой записью"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Поделиться</button></div>
+    </article>
+
+    <article class="card" id="win4r-museai-skills" data-cat="tools" data-search="museai skills win4r снимок системных скиллов архив">
+      <div class="card-top"><span class="catlabel">Модели и инструменты</span><span class="verdict v-warn">Читать, не устанавливать</span></div>
+      <h3>MuseAI-Skills (win4r)</h3>
+      <p class="domain">github.com/win4r/MuseAI-Skills</p>
+      <p class="desc">Неофициальный архив-снимок системных скиллов и среды самой Muse: 68 скиллов (wide-research, skill-creator, goals, forget, magic-moment, gmail и другие), документация, манифесты коннекторов, скрипты среды и бинарники. Сам автор честно пишет: это не исходники и не установочный пакет, часть программ только в виде бинарников.</p>
+      <div class="use"><b>Чем полезно тебе</b><p>Изучать, как устроены скиллы и рабочие процессы Muse; брать идеи для своих инструкций.</p></div>
+      <p class="caveat">Устанавливать отсюда нечего — это снимок системных файлов. В репозитории есть инвайт-код ZLSD3V на 1 млрд токенов для новых регистраций в Muse.</p>
+      <div class="tags"><span class="tag">muse</span><span class="tag">skills</span><span class="tag">snapshot</span></div>
+      <div class="card-foot"><span class="price">Бесплатно</span><a class="open" href="https://github.com/win4r/MuseAI-Skills" target="_blank" rel="noopener">Открыть репозиторий →</a><button type="button" class="share-btn" data-share aria-label="Поделиться этой записью"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Поделиться</button></div>
+    </article>
+
+  </div>
+  <div class="empty" id="empty" hidden>Ничего не нашлось по этому запросу. Попробуй «VPS», «бесплатно» или сбрось категорию на «Все».</div>
+
+  <section class="section">
+    <h2>Три правила, которые повторяются везде</h2>
+    <p class="sub">Если забудешь всё остальное из этой базы — эти три вывода из разборов сэкономят деньги и аккаунты.</p>
+    <div class="rules">
+      <div class="rule"><strong>1 · Бесплатный VPS ≠ дом</strong><p>switched.cloud, Nodaroo и вся VPSLoot-халява годятся для тестов. Always-on агент живёт только на своём оплаченном VPS — бесплатные тиры останавливают, перегружают и закрывают без предупреждения.</p></div>
+      <div class="rule"><strong>2 · Свой IP бьёт чужой VPN</strong><p>Расшаренные IP флагуются постоянно. Свой узел (дешёвый VPS + sing-box-yg), а если не хватит — жилой IP. Аэропорты за ¥2 — только запас и только помесячно.</p></div>
+      <div class="rule"><strong>3 · Автовосстановление важнее железа</strong><p>Из гайда Asa: watchdog, фаервол на порт агента, пейринг по имени и правило «что возвращается к человеку» дают больше надёжности 24/7, чем мощность машины.</p></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>Как база пополняется</h2>
+    <p class="sub">Кидай ссылку в чат как обычно. Я открываю её, проверяю ответы и подвохи — и в базу попадает уже не пост, а сам сайт или сервис с объяснением: что это, чем полезно тебе, сколько стоит и где риск. Из X сюда переезжают только полноценные гайды, как туториал Asa выше.</p>
+  </section>
+
+  <footer>
+    <p><strong>База знаний Лиу</strong> · Собрано из разборов 3–5 декабря 2026: huarun.win, InstaBox, Prized, switched.cloud, Nodaroo, VPSLoot, OpenVibes Free VPS, Komari, гайды Asa, гайд beamnxw про Grok Bot и harness, android2linux, laya-mlx, книга Гулли, Hermes Agent, n8n, OpenClaw, рецепты Morlex и Loutchone, OpenShell, хранилище Buzzoni, Dify и NanoClaw, Jev, fast-decomp, шесть форумов, гайд по Google Cloud, статические жилые IP, AWS Amplify Basic, huashu-motion, last30days-skill, Muse video skills, Google deep-research, Blender через агента, MuseAI-Skills, Awesome Muse Skills и Ponytail (избранное).</p>
+    <p>Цены VPS и аэропортов — снапшоты на момент разбора, перед покупкой перепроверяй на сайте продавца. Бесплатные тиры меняются без предупреждения.</p>
+  </footer>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite">Ссылка скопирована</div>
+<script>
+  var q=document.getElementById('q'), cards=[].slice.call(document.querySelectorAll('#grid .card, .featured')), cats=[].slice.call(document.querySelectorAll('.cat')), count=document.getElementById('count'), empty=document.getElementById('empty');
+  var active='all';
+  function apply(){
+    var term=(q.value||'').toLowerCase().trim(), shown=0, total=cards.length;
+    cards.forEach(function(c){
+      var catOk = active==='all' || (c.getAttribute('data-cat')||'').split(' ').indexOf(active)>-1;
+      var hay=(c.textContent+' '+(c.getAttribute('data-search')||'')).toLowerCase();
+      var qOk=!term || hay.indexOf(term)>-1;
+      var ok=catOk&&qOk; c.hidden=!ok; if(ok)shown++;
+    });
+    count.textContent=shown+' / '+total;
+    empty.hidden=shown!==0;
+  }
+  q.addEventListener('input',apply);
+  cats.forEach(function(b){ b.addEventListener('click',function(){ active=b.getAttribute('data-cat'); cats.forEach(function(x){x.setAttribute('aria-pressed', x===b?'true':'false')}); apply(); }); });
+  /* ---------- share ---------- */
+  var SHARE_BASE='https://aladinn8804-arch.github.io/baza-znanii/#';
+  var toast=document.getElementById('toast'), toastTimer=null;
+  function showToast(msg){
+    toast.textContent=msg; toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer=setTimeout(function(){toast.classList.remove('show')},2200);
+  }
+  function fallbackCopy(text){
+    var ta=document.createElement('textarea');
+    ta.value=text; ta.setAttribute('readonly',''); ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); }catch(e){}
+    document.body.removeChild(ta);
+  }
+  function copyLink(url){
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(function(){showToast('Ссылка скопирована')}, function(){ fallbackCopy(url); showToast('Ссылка скопирована'); });
+    } else { fallbackCopy(url); showToast('Ссылка скопирована'); }
+  }
+  function shareCard(card){
+    var titleEl=card.querySelector('h3, h2');
+    var title=titleEl?titleEl.textContent.trim():'База знаний';
+    var descEl=card.querySelector('.desc')||card.querySelector('p');
+    var text=descEl?descEl.textContent.replace(/\s+/g,' ').trim().slice(0,180):title;
+    var url=SHARE_BASE+card.id;
+    if(window.AppShare && typeof window.AppShare.share==='function'){
+      try{ window.AppShare.share(title, text, url); return; }catch(e){}
+    }
+    if(navigator.share){
+      navigator.share({title:title, text:text, url:url}).catch(function(err){
+        if(err && err.name!=='AbortError'){ copyLink(url); }
+      });
+      return;
+    }
+    copyLink(url);
+  }
+  document.addEventListener('click', function(ev){
+    var btn=ev.target.closest?ev.target.closest('[data-share]'):null;
+    if(!btn) return;
+    var card=btn.closest('article');
+    if(card) shareCard(card);
+  });
+  /* ---------- deep link: scroll + highlight ---------- */
+  function focusFromHash(){
+    var id=(location.hash||'').replace(/^#/,'');
+    if(!id) return;
+    var el=document.getElementById(id);
+    if(!el || !el.classList || !(el.classList.contains('card')||el.classList.contains('featured'))) return;
+    q.value=''; active='all';
+    cats.forEach(function(x){ x.setAttribute('aria-pressed', x.getAttribute('data-cat')==='all'?'true':'false'); });
+    apply();
+    setTimeout(function(){
+      el.scrollIntoView({behavior:'smooth', block:'start'});
+      el.classList.remove('highlight'); void el.offsetWidth; el.classList.add('highlight');
+      setTimeout(function(){ el.classList.remove('highlight'); }, 2700);
+    }, 60);
+  }
+  window.addEventListener('hashchange', focusFromHash);
+  apply();
+  focusFromHash();
+</script>
+</body>
+</html>
